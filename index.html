@@ -64,6 +64,8 @@ section>.wrap>p:last-child{margin-bottom:0}
 .app p{margin:0 0 var(--s1)}
 .app p:last-child{margin-bottom:0}
 
+.notice{margin:0;padding:var(--s2);border:1px solid var(--border);border-left:4px solid var(--accent)}
+.notice p{margin:0}
 .facts{margin:0;padding-left:var(--s3);max-width:60ch}
 .facts li{margin-bottom:var(--s1)}
 .facts li::marker{color:var(--accent)}
@@ -115,6 +117,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(-
     <div class="wrap">
       <h2>Apps</h2>
       <p>All downloads are ZIP files hosted on MediaFire.</p>
+      <div class="notice" role="note">
+        <p><strong>⚠️ Warning:</strong> My apps can trigger false positives in antivirus software.</p>
+      </div>
       <ul class="apps">
         <li class="app">
           <div>
