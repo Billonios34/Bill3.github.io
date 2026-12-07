@@ -112,9 +112,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(-
 dialog.about{max-width:560px;width:calc(100% - 32px);max-height:calc(100vh - 48px);padding:0;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);overflow:hidden}
 dialog.about[open]{display:flex;flex-direction:column}
 dialog.about::backdrop{background:rgba(0,0,0,.55)}
-dialog.about .about-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+dialog.about .about-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
 dialog.about .about-head h3{margin:0}
-dialog.about .about-body{padding:var(--s2) var(--s3) var(--s3);overflow-y:auto}
+dialog.about .about-body{flex:1 1 auto;min-height:0;padding:var(--s2) var(--s3) var(--s3);overflow-y:auto;overscroll-behavior:contain}
 dialog.about .about-body h4{margin:var(--s2) 0 var(--s1);font-size:1rem}
 dialog.about .about-body h4:first-child{margin-top:0}
 dialog.about .about-body h5{margin:var(--s2) 0 4px;font-size:.95rem;color:var(--muted)}
@@ -134,7 +134,6 @@ dialog.about .btn{border:0;cursor:pointer;font-family:inherit;padding:8px 16px}
 .theme-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .theme-btn:focus-visible{outline-offset:-2px}
 
-html{scroll-behavior:smooth}
 .btn{transition:background-color .25s ease,color .25s ease,filter .25s ease,transform .25s ease,box-shadow .25s ease}
 .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.18)}
 .btn:active{transform:translateY(0);box-shadow:none}
@@ -150,15 +149,14 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 header{animation:fadeIn .6s ease both}
 .hero .wrap>*{animation:fadeUp .7s ease both}
 .hero .wrap>*:nth-child(2){animation-delay:.15s}
-.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
-.reveal.in{opacity:1;transform:none}
 dialog[open]{animation:dialogIn .25s ease both}
 dialog[open]::backdrop{animation:backdropIn .25s ease both}
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal{opacity:1;transform:none}
 }
+html{scrollbar-gutter:stable}
+html.modal-open,html:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -524,15 +522,21 @@ dialog[open]::backdrop{animation:backdropIn .25s ease both}
 </dialog>
 <script>
 (function(){
-  function open(d){ if(d.showModal){d.showModal();}else{d.setAttribute('open','');} }
-  function close(d){ if(d.close){d.close();}else{d.removeAttribute('open');} }
-  document.querySelectorAll('[data-about]').forEach(function(b){
-    b.addEventListener('click',function(){ open(document.getElementById(b.getAttribute('data-about'))); });
+  var root=document.documentElement;
+  function openD(d){ if(!d) return; if(d.showModal){d.showModal();}else{d.setAttribute('open','');} root.classList.add('modal-open'); var b=d.querySelector('.about-body'); if(b) b.scrollTop=0; }
+  function closeD(d){ if(d.close){d.close();}else{d.removeAttribute('open');} root.classList.remove('modal-open'); }
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t.closest) return;
+    var o=t.closest('[data-about]');
+    if(o){ openD(document.getElementById(o.getAttribute('data-about'))); return; }
+    var c=t.closest('[data-about-close]');
+    if(c){ var d=c.closest('dialog'); if(d) closeD(d); return; }
+    if(t.tagName==='DIALOG' && t.classList.contains('about')){ closeD(t); }
   });
-  document.querySelectorAll('dialog.about').forEach(function(d){
-    d.querySelector('[data-about-close]').addEventListener('click',function(){ close(d); });
-    d.addEventListener('click',function(e){ if(e.target===d) close(d); });
-  });
+  document.addEventListener('close',function(e){
+    if(e.target && e.target.classList && e.target.classList.contains('about')) root.classList.remove('modal-open');
+  },true);
 })();
 </script>
 
@@ -605,19 +609,6 @@ dialog[open]::backdrop{animation:backdropIn .25s ease both}
   });
   if(mq){var h=function(){sync();};if(mq.addEventListener){mq.addEventListener('change',h);}else if(mq.addListener){mq.addListener(h);}}
   sync();
-
-  var sel='section h2,section .wrap>p,.notice,.app,.facts li,.contact,section .wrap>a.btn';
-  var items=document.querySelectorAll(sel);
-  if(!('IntersectionObserver' in window)){return;}
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
-  },{threshold:.12,rootMargin:'0px 0px -5% 0px'});
-  items.forEach(function(el,i){
-    el.classList.add('reveal');
-    var sib=el.parentNode?Array.prototype.indexOf.call(el.parentNode.children,el):0;
-    if(el.classList.contains('app')||el.tagName==='LI'){el.style.transitionDelay=Math.min(sib,4)*60+'ms';}
-    io.observe(el);
-  });
 })();
 </script>
 <div class="lb" id="lb" aria-hidden="true">
